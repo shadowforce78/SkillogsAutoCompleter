@@ -2,6 +2,8 @@ import os
 import requests
 import json
 import sys
+import tkinter as tk
+from tkinter import simpledialog
 from parse_json import parse_skillogs_json
 from dotenv import load_dotenv
 
@@ -258,7 +260,15 @@ def main():
     if len(sys.argv) > 1:
         url = sys.argv[1]
     else:
-        url = input("Entrez l'URL de la session Skillogs: ")
+        root = tk.Tk()
+        root.withdraw() # Cache la fenêtre principale
+        root.attributes('-topmost', True) # Garde la fenêtre au premier plan
+        url = simpledialog.askstring("Skillogs Auto Completer", "Entrez l'URL de la session Skillogs:", parent=root)
+        root.destroy()
+        
+        if not url:
+            print("Aucune URL fournie. Arrêt du script.")
+            sys.exit(0)
     
     # Nettoyage de l'URL si elle contient des fragments ou query params inutiles pour le split
     if '#' in url:
