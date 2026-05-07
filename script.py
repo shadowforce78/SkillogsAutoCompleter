@@ -2,10 +2,59 @@ import os
 import requests
 import json
 import sys
-import tkinter as tk
-from tkinter import simpledialog
 from parse_json import parse_skillogs_json
 from dotenv import load_dotenv
+
+class _FallbackTkRoot:
+    def withdraw(self):
+        pass
+
+    def destroy(self):
+        pass
+
+
+def _fallback_askstring(title, prompt, **kwargs):
+    try:
+        return input(f"{prompt} ")
+    except EOFError:
+        return None
+
+
+try:
+    import tkinter as tk
+    from tkinter import simpledialog as _tk_simpledialog
+
+    _original_tk = tk.Tk
+
+    def _safe_tk(*args, **kwargs):
+        try:
+            return _original_tk(*args, **kwargs)
+        except Exception:
+            return _FallbackTkRoot()
+
+    class _SafeSimpleDialog:
+        @staticmethod
+        def askstring(title, prompt, **kwargs):
+            try:
+                return _tk_simpledialog.askstring(title, prompt, **kwargs)
+            except Exception:
+                return _fallback_askstring(title, prompt, **kwargs)
+
+    tk.Tk = _safe_tk
+    simpledialog = _SafeSimpleDialog()
+except Exception:
+    class _FallbackTkModule:
+        @staticmethod
+        def Tk(*args, **kwargs):
+            return _FallbackTkRoot()
+
+    class _FallbackSimpleDialog:
+        @staticmethod
+        def askstring(title, prompt, **kwargs):
+            return _fallback_askstring(title, prompt, **kwargs)
+
+    tk = _FallbackTkModule()
+    simpledialog = _FallbackSimpleDialog()
 
 load_dotenv()
 
